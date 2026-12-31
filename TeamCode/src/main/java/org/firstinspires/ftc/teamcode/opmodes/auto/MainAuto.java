@@ -428,22 +428,23 @@ public abstract class MainAuto extends LinearOpMode {
 
     // =====================================================================
     // PLANNED – מסלול שהצוות תכנן (2026-12-31). הצריח עוקב אחרי ה-CELL לאורך כל הדרך.
-    // ירי → GARDEN → ירי מהצד השני → חזרה → איסוף לאורך הקיר → ירי → חנייה
-    // בסימולציה: בערך 29 שניות מתוך 30.
+    // ירי → GARDEN → ירי מהצד השני → FLOWER רחוק וירי → FLOWER קרוב → ירי → איסוף לאורך הקיר. בלי חנייה.
+    // בסימולציה: הירי האחרון נגמר אחרי 27.5 שניות, וכל המסלול לוקח בערך 31. האיסוף האחרון ייקטע.
+    // אין פקודות למנגנון ה-FLOWER, כי הוא לא מותקן. רק נוסעים לשם ואוספים.
     // לא פותחים כאן את המעצור ולא מפעילים הובלה לפני ירי: shoot עושה את זה לבד, אחרי שהצריח והשוטר מוכנים.
     // =====================================================================
     private Action plannedAuto() {
         TrajectoryActionBuilder startPose2 = robot.drive.actionBuilder(START_PLANNED_AUTO)
                 .stopAndAdd(prepareShot(new Pose2d(62, -13, Math.toRadians(0))))
-                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
+                .stopAndAdd(plannedAutoAimed(shoot(2)))
                 .stopAndAdd(robot.shooter.stopAction())
                 .stopAndAdd(robot.stopper.closeAction());
 
         TrajectoryActionBuilder toGarden = startPose2.endTrajectory().fresh()
                 // מתחילים לאסוף רק אחרי שהמעצור הספיק להיסגר
                 .afterTime(BallStopperConstants.STOPPER_MOVE_TIME_SEC, robot.collectAction())
-                .setTangent(Math.toRadians(-140))
-                .splineToConstantHeading(new Vector2d(62, -65), Math.toRadians(0))
+                .setTangent(Math.toRadians(-170))
+                .splineToConstantHeading(new Vector2d(62, -65), Math.toRadians(10))
                 .afterTime(0, robot.stopCollectingAction());
 
         TrajectoryActionBuilder toOtherside180shoot = toGarden.endTrajectory().fresh()
@@ -455,39 +456,51 @@ public abstract class MainAuto extends LinearOpMode {
                 .stopAndAdd(robot.shooter.stopAction())
                 .stopAndAdd(robot.stopper.closeAction());
 
-        // חוזרים לתחילת האיסוף שלאורך הקיר. עוברים דרך (0, -50) כדי לא להיתקע ברגליים של ה-HIVE.
-        TrajectoryActionBuilder backToCollect = toOtherside180shoot.endTrajectory().fresh()
-                .setTangent(Math.toRadians(-46))
-                .splineToConstantHeading(new Vector2d(0, -50), Math.toRadians(-11))
-                .splineToSplineHeading(new Pose2d(61, -13, Math.toRadians(-90)), Math.toRadians(60));
+        TrajectoryActionBuilder flowershootFromFlower = toOtherside180shoot.endTrajectory().fresh()
+                .setTangent(Math.toRadians(179))
+                .afterTime(BallStopperConstants.STOPPER_MOVE_TIME_SEC, robot.collectAction())
+                .splineToLinearHeading(new Pose2d(-59, -24, Math.toRadians(180)), Math.toRadians(0))
+                .waitSeconds(0.5)
+                .splineToLinearHeading(new Pose2d(-59, -28, Math.toRadians(180)), Math.toRadians(0))
+                .afterTime(0, prepareShot(new Pose2d(-59, -28, Math.toRadians(180))))
+                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
+                .stopAndAdd(robot.shooter.stopAction())
+                .stopAndAdd(robot.stopper.closeAction());
 
-        TrajectoryActionBuilder fromshoottopushandcollect = backToCollect.endTrajectory().fresh()
+        TrajectoryActionBuilder toCloseFlowerintakeFromThere = flowershootFromFlower.endTrajectory().fresh()
+                // shoot כיבה את ההובלה, ולכן מפעילים שוב את האיסוף
+                .afterTime(BallStopperConstants.STOPPER_MOVE_TIME_SEC, robot.collectAction())
+                .setTangent(Math.toRadians(-25))
+                .splineToSplineHeading(new Pose2d(24, -48, Math.toRadians(-90)), Math.toRadians(-20))
+                .waitSeconds(0.1)
+                .setTangent(Math.toRadians(265))
+                .splineToConstantHeading(new Vector2d(24, -61), Math.toRadians(275));
+
+        TrajectoryActionBuilder fromcloseflowertoshootpose = toCloseFlowerintakeFromThere.endTrajectory().fresh()
+                .waitSeconds(0.5)
+                .setTangent(Math.toRadians(28))
+                .afterDisp(3, robot.stopCollectingAction())
+                .strafeToConstantHeading(new Vector2d(61, -13))
+                .stopAndAdd(prepareShot(new Pose2d(61, -13, Math.toRadians(-90))))
+                .stopAndAdd(new WaitUntilAction(() -> robot.vision.sees(forAlliance(Vision.Cell.RED_AUDIENCE)), 1))
+                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
+                .stopAndAdd(robot.shooter.stopAction())
+                .stopAndAdd(robot.stopper.closeAction());
+
+        TrajectoryActionBuilder fromshoottopushandcollect = fromcloseflowertoshootpose.endTrajectory().fresh()
                 .afterTime(2.2, robot.collectAction())
                 .setTangent(Math.toRadians(-140))
                 .splineToSplineHeading(new Pose2d(-25, -62, Math.toRadians(-180)), Math.toRadians(-180))
                 .stopAndAdd(robot.stopCollectingAction());
 
-        TrajectoryActionBuilder frompushandcollecttoshoot = fromshoottopushandcollect.endTrajectory().fresh()
-                .setTangent(Math.toRadians(22))
-                .afterTime(2, prepareShot(new Pose2d(62, -19, Math.toRadians(-180))))
-                .splineToConstantHeading(new Vector2d(62, -19), Math.toRadians(35))
-                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
-                .stopAndAdd(robot.stopper.closeAction())
-                .stopAndAdd(robot.shooter.stopAction())
-                .stopAndAdd(robot.stopCollectingAction());
-
-        TrajectoryActionBuilder backhome = frompushandcollecttoshoot.endTrajectory().fresh()
-                .setTangent(Math.toRadians(-143))
-                .splineToConstantHeading(new Vector2d(-47, -63), Math.toRadians(-146));
-
         return plannedAutoTracking(new SequentialAction(
                 startPose2.build(),
                 toGarden.build(),
                 toOtherside180shoot.build(),
-                backToCollect.build(),
-                fromshoottopushandcollect.build(),
-                frompushandcollecttoshoot.build(),
-                backhome.build()));
+                flowershootFromFlower.build(),
+                toCloseFlowerintakeFromThere.build(),
+                fromcloseflowertoshootpose.build(),
+                fromshoottopushandcollect.build()));
     }
 
     /** מסובב את הצריח אל ה-CELL הקרוב בכל סיבוב של הלולאה, לאורך כל המסלול. */
