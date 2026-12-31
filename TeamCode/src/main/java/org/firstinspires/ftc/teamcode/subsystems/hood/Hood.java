@@ -13,26 +13,48 @@ import com.qualcomm.robotcore.util.Range;
  */
 public class Hood {
 
-    private final ServoImplEx servo;
+    /** שינוי קטן מזה לא נשלח לסרבו, כדי לא להעמיס על הלולאה ולא להרעיד את ההוד. */
+    private static final double MIN_CHANGE = 0.001;
+
+    private final ServoImplEx servo; // null = הסרבו לא מוגדר ב-config
+    private boolean active = false; // האם הסרבו מקבל פקודה
     private double position = Double.NaN; // NaN = עוד לא ביקשנו שום מיקום
 
     /** לא מזיז את הסרבו. */
     public Hood(HardwareMap hardwareMap) {
-        servo = hardwareMap.get(ServoImplEx.class, HoodConstants.HOOD_SERVO);
+        servo = hardwareMap.tryGet(ServoImplEx.class, HoodConstants.HOOD_SERVO);
     }
 
     /** מזיז את הסרבו למיקום בין 0 ל-1. הסרבו נוסע לשם במהירות מלאה! */
     public void setPosition(double newPosition) {
-        position = Range.clip(newPosition, 0, 1);
+        double clipped = Range.clip(newPosition, 0, 1);
+        if (servo == null || (active && Math.abs(clipped - position) < MIN_CHANGE)) {
+            return; // אין סרבו, או שהוא כבר שם
+        }
+        position = clipped;
         servo.setPosition(position);
-        if (!servo.isPwmEnabled()) {
+        if (!active) {
             servo.setPwmEnable();
+            active = true;
         }
     }
 
     /** מפסיק לשלוח פקודה לסרבו. ברוב הסרבואים זה משחרר אותו. */
     public void release() {
-        servo.setPwmDisable();
+        if (servo != null) {
+            servo.setPwmDisable();
+            active = false;
+        }
+    }
+
+    /** true אחרי הפקודה הראשונה, ועד release(). */
+    public boolean isActive() {
+        return active;
+    }
+
+    /** false = הסרבו לא מוגדר ב-Robot Configuration, וכל הפקודות לא עושות כלום. */
+    public boolean isConnected() {
+        return servo != null;
     }
 
     /** המיקום האחרון שביקשנו, או NaN אם עוד לא ביקשנו. */

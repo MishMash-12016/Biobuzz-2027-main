@@ -49,7 +49,7 @@ import org.firstinspires.ftc.teamcode.util.PoseStorage;
 public class MainTeleOp extends LinearOpMode {
 
     /** מוצג ב-telemetry, כדי לוודא שהקוד שעל הרובוט הוא הקוד העדכני. לשנות בכל עדכון. */
-    private static final String CODE_VERSION = "2026-12-31 / 5";
+    private static final String CODE_VERSION = "2026-12-31 / 6";
 
     private Robot robot;
     private final HiveAim hiveAim = new HiveAim();
@@ -166,10 +166,10 @@ public class MainTeleOp extends LinearOpMode {
         } else if (gamepad1.left_trigger > 0.5) {
             robot.shooter.stop();
         }
-        // הצריח עוקב? מתאימים את המהירות למרחק. לא מפעיל שוטר כבוי.
+        // הצריח עוקב? מתאימים את המהירות ואת ההוד למרחק. לא מפעיל שוטר כבוי.
         // כשהמעקב כבוי השוטר נשאר במהירות האחרונה.
         if (isTracking()) {
-            robot.shooter.adjustForDistance(HiveAim.distanceToNearestCell(robot.drive.getPose()));
+            robot.adjustShot(HiveAim.distanceToNearestCell(robot.drive.getPose()));
         }
     }
 
@@ -224,6 +224,8 @@ public class MainTeleOp extends LinearOpMode {
         telemetry.addData("שוטר (ticks/s)", "%.0f / %.0f",
                 robot.shooter.getCurrentVelocity(), robot.shooter.getTargetVelocity());
         telemetry.addData("שוטר מוכן", robot.shooter.isReady());
+        telemetry.addData("מדידות ירי בקובץ", "%d. PIDF %s", robot.shotTable.getShots().size(),
+                robot.shotTable.isPidfSaved() ? "מהקובץ" : "מהקוד");
         telemetry.addData("מעצור", robot.stopper.isOpen() ? "פתוח" : "סגור");
         telemetry.addData("FLOWER רמפה", !robot.flower.isInstalled() ? "לא מותקן" : robot.flower.isDown() ? "למטה" : "למעלה");
         telemetry.update();

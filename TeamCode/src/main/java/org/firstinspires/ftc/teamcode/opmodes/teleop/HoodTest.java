@@ -33,6 +33,9 @@ public class HoodTest extends LinearOpMode {
     public void runOpMode() {
         Hood hood = new Hood(hardwareMap);
 
+        if (!hood.isConnected()) {
+            telemetry.addLine("אין סרבו בשם " + HoodConstants.HOOD_SERVO + " ב-Robot Configuration!");
+        }
         telemetry.addLine("הסרבו לא יזוז עד שלוחצים A (איקס) אחרי ▶");
         telemetry.addLine("בפעם הראשונה: לנתק את החיבור בין הסרבו להוד");
         telemetry.update();
