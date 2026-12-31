@@ -92,6 +92,7 @@
 - [ ] האם יש חיישן לספירת כדורים (נדרש בגלל G407 – מקסימום 4)?
 - [ ] Flower (**לא מותקן כרגע**, כבוי ב-`FLOWER_INSTALLED`): האם לסרבו יש רק שני מצבים (למעלה/למטה)? (הקוד מניח שכן)
 - [ ] אוטונומי: לבדוק על המגרש את ההחלטה לפי המצלמה (`MainAuto` – `IfAction` ו-`WaitUntilAction`)
+- [ ] **אוטונומי `PLANNED`:** לקצר ל-30 שניות (בסימולציה 39), ולא לפתוח את המעצור לפני שהשוטר והצריח מוכנים. בעצירה הראשונה ובשנייה ההובלה כבר פועלת, ולכן כדורים עלולים לצאת מוקדם מדי
 - [ ] אוטונומי: מסלול `BlueOneTipAndPark` מהקוד הקודם סומן "not updated" ולא הועבר – `ONE_TIP_AND_PARK` מבוסס על הגרסה האדומה, לשתי הבריתות
 - [ ] **מידות הרובוט:** אין פגושים. לוודא במטר את המידות מהמודל: מהמרכז 19.6 ס"מ לאחור ו-16.1 ס"מ לצד (`DrivetrainConstants`)
 - [ ] TeleOp: לבדוק את OPTIONS (כיוון בלבד) ו-SHARE (איפוס כללי)
@@ -341,6 +342,7 @@ teamcode/
 | `ONE_TIP_AND_PARK` | Red - One Tip | Blue - One Tip |
 | `WAIT_FOR_PARTNER` | Red - Wait For Partner | Blue - Wait For Partner |
 | `FORWARD` | Red - Forward | Blue - Forward |
+| `PLANNED` | Red - Planned | Blue - Planned |
 
 | מסלול | מקור בקוד הקודם | התחלה | תקציר |
 |---|---|---|---|
@@ -348,6 +350,7 @@ teamcode/
 | `ONE_TIP_AND_PARK` | `RedOneTipAndPark` | (62, -13, 0°) | כמו TWO_TIP עם נקודות GARDEN אחרות; במסלול A אין ירי שני |
 | `WAIT_FOR_PARTNER` | `teambetterthanus` / `teambetterthanusblue` | (-68, -16, 180°) | נקודת ירי → מחכים שהשותף יטה את ה-HIVE (עד 20 שניות) → ירי → חנייה |
 | `FORWARD` | `forward` | (-68, -16, 180°) | נסיעה ישרה עד x = 6.7 |
+| `PLANNED` | מסלול חדש של הצוות | (62, -13, 0°) | 5 עצירות ירי, GARDEN, שני FLOWER, איסוף לאורך הקיר וחנייה. הצריח עוקב לאורך כל הדרך. ארוך מדי: בערך 39 שניות בסימולציה |
 
 ### מחלקת כיול לכל מערכת
 
@@ -595,6 +598,7 @@ subsystems/lift/          ← שם התיקייה באותיות קטנות, ב�
 | 2026-12-31 | הבלימה בנסיעות הסטנדרטיות באוטונומי עלתה מ-30- ל-50- אינץ' לשנייה בריבוע. באישור מפורש של הצוות, שינוי חד-פעמי ב-`roadrunner/` | `MecanumDrive.java`, `MainTeleOp.java`, `AGENT.md`, `CLAUDE.md` |
 | 2026-12-31 | Pinpoint: כיוון הפוד של הצידה ל-FORWARD. ליד `BLUE_AUDIENCE` נמדד `x=127.4`, מחוץ למגרש, ולכן הצריח כיוון תמיד ל-`BLUE_FAR`. באישור מפורש של הצוות, שינוי חד-פעמי ב-`roadrunner/`. עוד לא נבדק על הרובוט | `PinpointLocalizer.java`, `MainTeleOp.java`, `AGENT.md`, `CLAUDE.md` |
 | 2026-12-31 | נמצא שכבלי הפודים היו מוחלפים ב-Pinpoint: נסיעה קדימה שינתה את `x`. הצוות החליף אותם, והמיקום קדימה ומעבר היעד בין ה-CELLS תקינים. הקוד לא השתנה | `AGENT.md` |
+| 2026-12-31 | מסלול אוטונומי חדש `PLANNED`, כמו שהצוות כתב אותו. עוד לא נבדק על הרובוט | `MainAuto.java`, `RedAutos.java`, `BlueAutos.java`, `AGENT.md` |
 
 ---
 
