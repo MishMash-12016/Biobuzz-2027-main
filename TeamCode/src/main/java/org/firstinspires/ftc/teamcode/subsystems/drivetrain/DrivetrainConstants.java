@@ -25,10 +25,12 @@ public class DrivetrainConstants {
     public static double STICK_DEADBAND = 0.1; // מהקוד של הקבוצה
 
     // ---------- איפוס מיקום בפינה של ה-GARDEN (כפתור SHARE) ----------
-    /** אורך הרובוט כולל פגושים, מהאיסוף עד המשגר, באינצ'ים. */
-    public static double ROBOT_LENGTH_INCHES = 18; // TODO: למדוד! 18 הוא ערך זמני
-    /** רוחב הרובוט כולל פגושים, באינצ'ים. */
-    public static double ROBOT_WIDTH_INCHES = 18; // TODO: למדוד! 18 הוא ערך זמני
+    // מהמודל התלת-ממדי של הרובוט (2026-12-31), בלי פגושים. TODO: אם יש פגושים, להוסיף את העובי שלהם.
+    // "המרכז" הוא האמצע בין ארבעת הגלגלים. הוא לא באמצע האורך של הרובוט, כי האיסוף בולט קדימה.
+    /** מהמרכז עד הקצה האחורי (הגלגלים האחוריים), באינצ'ים. */
+    public static double CENTER_TO_REAR_INCHES = 196 / 25.4;
+    /** מהמרכז עד הצד (הצד החיצוני של הגלגלים), באינצ'ים. */
+    public static double CENTER_TO_SIDE_INCHES = 160.85 / 25.4;
     /** המרחק מאמצע המגרש לקיר, באינצ'ים (מגרש של 144, לפי המדריך). */
     public static double FIELD_HALF_INCHES = 72;
     /** הזווית בפינה: האיסוף פונה לצד של ה-LOADING ZONE של הברית השנייה. */

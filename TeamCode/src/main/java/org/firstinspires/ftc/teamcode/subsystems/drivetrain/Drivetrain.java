@@ -73,11 +73,11 @@ public class Drivetrain {
      * אחרי זה גם המיקום, גם הזווית וגם "קדימה" של הנהג נכונים.
      *
      * הפינה היא ב-(72, -72) לשתי הבריתות, כי מערכת הצירים של הכחול מסובבת (ראו MainAuto).
-     * מרכז הרובוט רחוק מהקירות חצי רוחב בציר x וחצי אורך בציר y, כי הרובוט פונה לאורך y.
+     * הצד הימני של הרובוט צמוד לקיר בציר x, והגב שלו צמוד לקיר בציר y.
      */
     public void resetPoseInGardenCorner() {
-        double x = DrivetrainConstants.FIELD_HALF_INCHES - DrivetrainConstants.ROBOT_WIDTH_INCHES / 2;
-        double y = -(DrivetrainConstants.FIELD_HALF_INCHES - DrivetrainConstants.ROBOT_LENGTH_INCHES / 2);
+        double x = DrivetrainConstants.FIELD_HALF_INCHES - DrivetrainConstants.CENTER_TO_SIDE_INCHES;
+        double y = -(DrivetrainConstants.FIELD_HALF_INCHES - DrivetrainConstants.CENTER_TO_REAR_INCHES);
         setPose(new Pose2d(x, y, Math.toRadians(DrivetrainConstants.CORNER_HEADING_DEGREES)));
         driverForward = defaultDriverForward(); // מבטל איפוס כיוון קודם, כי הוא חושב לפי הזווית הישנה
     }

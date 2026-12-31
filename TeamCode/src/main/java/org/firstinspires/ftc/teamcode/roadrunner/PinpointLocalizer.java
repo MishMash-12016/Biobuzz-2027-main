@@ -16,7 +16,9 @@ import java.util.Objects;
 @Config
 public final class PinpointLocalizer implements Localizer {
     public static class Params {
-        public double parYTicks = 0.0; // y position of the parallel encoder (in tick units)
+        // MishMash: הפוד של קדימה/אחורה נמצא 50.5 מ"מ ימינה ממרכז הרובוט (ימינה = מינוס). ממיר מ"מ ל-ticks (2026-12-31)
+        public double parYTicks = -50.5 / 25.4 / MecanumDrive.PARAMS.inPerTick; // y position of the parallel encoder (in tick units)
+        // MishMash: הפוד של הצידה נמצא על קו המרכז
         public double perpXTicks = 0.0; // x position of the perpendicular encoder (in tick units)
     }
 

@@ -39,12 +39,13 @@ public class ShooterConstants {
             {58.1, 1790},
     };
 
-    // TODO: המקדמים כוילו לשני מנועים. עם מנוע אחד לבדוק שוב, ולהעלות את F אם המהירות נשארת מתחת ליעד.
+    // TODO: P כויל לשני מנועים. עם מנוע אחד לבדוק שוב, ולהעלות את F אם המהירות נשארת מתחת ליעד.
     // מקדמי PIDF – מהקוד של הקבוצה. החישוב נעשה בקוד שלנו (Shooter.update).
     public static double SHOOTER_P = 0.065;
     public static double SHOOTER_I = 0;
     public static double SHOOTER_D = 0;
-    public static double SHOOTER_F = 0.0007570;
+    // F חושב מהמנוע החדש: 5203 של 6000 סל"ד, 28 ticks לסיבוב, תמסורת 1:1, כלומר 2800 ticks/s ב-12 וולט.
+    public static double SHOOTER_F = 12.0 / 11.5 / 2800;
     /** כוח מינימלי שמתגבר על חיכוך. */
     public static double SHOOTER_S = 0.0;
     /** מתח הסוללה שאליו כוילו המקדמים. בסוללה חזקה יותר – הכוח מוקטן בהתאם, ולהפך. */
