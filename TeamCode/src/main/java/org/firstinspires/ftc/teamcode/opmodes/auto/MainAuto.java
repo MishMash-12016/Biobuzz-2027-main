@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeConstants;
+import org.firstinspires.ftc.teamcode.subsystems.ballstopper.BallStopperConstants;
 import org.firstinspires.ftc.teamcode.subsystems.vision.Vision;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.HiveAim;
@@ -429,19 +430,18 @@ public abstract class MainAuto extends LinearOpMode {
     // PLANNED – מסלול שהצוות תכנן (2026-12-31). הצריח עוקב אחרי ה-CELL לאורך כל הדרך.
     // ירי → GARDEN → ירי מהצד השני → חזרה → איסוף לאורך הקיר → ירי → חנייה
     // בסימולציה: בערך 29 שניות מתוך 30.
+    // לא פותחים כאן את המעצור ולא מפעילים הובלה לפני ירי: shoot עושה את זה לבד, אחרי שהצריח והשוטר מוכנים.
     // =====================================================================
     private Action plannedAuto() {
         TrajectoryActionBuilder startPose2 = robot.drive.actionBuilder(START_PLANNED_AUTO)
-                .afterTime(0, robot.collectAction())
-                .afterTime(0, robot.shooter.waitUntilReadyAction())
-                .afterTime(0, prepareShot(new Pose2d(62, -13, Math.toRadians(0))))
-                .stopAndAdd(robot.shooter.spinUpAction(1680))
-                .afterTime(0, robot.stopper.openAction())
+                .stopAndAdd(prepareShot(new Pose2d(62, -13, Math.toRadians(0))))
                 .stopAndAdd(plannedAutoAimed(shoot(1.5)))
                 .stopAndAdd(robot.shooter.stopAction())
                 .stopAndAdd(robot.stopper.closeAction());
 
         TrajectoryActionBuilder toGarden = startPose2.endTrajectory().fresh()
+                // מתחילים לאסוף רק אחרי שהמעצור הספיק להיסגר
+                .afterTime(BallStopperConstants.STOPPER_MOVE_TIME_SEC, robot.collectAction())
                 .setTangent(Math.toRadians(-140))
                 .splineToConstantHeading(new Vector2d(62, -65), Math.toRadians(0))
                 .afterTime(0, robot.stopCollectingAction());
@@ -451,9 +451,6 @@ public abstract class MainAuto extends LinearOpMode {
                 .stopAndAdd(prepareShot(new Pose2d(-49, -24, Math.toRadians(180))))
                 .splineToConstantHeading(new Vector2d(0, -50), Math.toRadians(169))
                 .splineToSplineHeading(new Pose2d(-49, -24, Math.toRadians(180)), Math.toRadians(134))
-                .afterTime(0, robot.shooter.spinUpAction(1680))
-                .afterTime(0, robot.stopper.openAction())
-                .stopAndAdd(robot.transfer.feedAction())
                 .stopAndAdd(plannedAutoAimed(shoot(1.5)))
                 .stopAndAdd(robot.shooter.stopAction())
                 .stopAndAdd(robot.stopper.closeAction());
@@ -474,8 +471,6 @@ public abstract class MainAuto extends LinearOpMode {
                 .setTangent(Math.toRadians(22))
                 .afterTime(2, prepareShot(new Pose2d(62, -19, Math.toRadians(-180))))
                 .splineToConstantHeading(new Vector2d(62, -19), Math.toRadians(35))
-                .stopAndAdd(robot.stopper.openAction())
-                .stopAndAdd(robot.shooter.spinUpAction(1680))
                 .stopAndAdd(plannedAutoAimed(shoot(1.5)))
                 .stopAndAdd(robot.stopper.closeAction())
                 .stopAndAdd(robot.shooter.stopAction())
