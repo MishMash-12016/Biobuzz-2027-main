@@ -427,12 +427,11 @@ public abstract class MainAuto extends LinearOpMode {
 
     // =====================================================================
     // PLANNED – מסלול שהצוות תכנן (2026-12-31). הצריח עוקב אחרי ה-CELL לאורך כל הדרך.
-    // ירי → GARDEN → ירי מהצד השני → FLOWER רחוק וירי → FLOWER קרוב → ירי → איסוף לאורך הקיר → ירי → חנייה
-    // TODO: בסימולציה המסלול לוקח בערך 39 שניות, והאוטונומי נמשך 30. צריך לקצר.
+    // ירי → GARDEN → ירי מהצד השני → חזרה → איסוף לאורך הקיר → ירי → חנייה
+    // בסימולציה: בערך 29 שניות מתוך 30.
     // =====================================================================
     private Action plannedAuto() {
         TrajectoryActionBuilder startPose2 = robot.drive.actionBuilder(START_PLANNED_AUTO)
-                .stopAndAdd(robot.flower.upAction())
                 .afterTime(0, robot.collectAction())
                 .afterTime(0, robot.shooter.waitUntilReadyAction())
                 .afterTime(0, prepareShot(new Pose2d(62, -13, Math.toRadians(0))))
@@ -459,41 +458,13 @@ public abstract class MainAuto extends LinearOpMode {
                 .stopAndAdd(robot.shooter.stopAction())
                 .stopAndAdd(robot.stopper.closeAction());
 
-        TrajectoryActionBuilder flowershootFromFlower = toOtherside180shoot.endTrajectory().fresh()
-                .setTangent(Math.toRadians(179))
-                .stopAndAdd(robot.collectAction())
-                .afterTime(0, robot.flower.downAction())
-                .splineToLinearHeading(new Pose2d(-59, -24, Math.toRadians(180)), Math.toRadians(0))
-                .splineToLinearHeading(new Pose2d(-59, -28, Math.toRadians(180)), Math.toRadians(0))
-                .afterTime(0, prepareShot(new Pose2d(-59, -28, Math.toRadians(180))))
-                .afterTime(0, robot.shooter.spinUpAction(1680))
-                .afterTime(0, robot.stopper.openAction())
-                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
-                .stopAndAdd(robot.shooter.stopAction())
-                .stopAndAdd(robot.stopper.closeAction());
+        // חוזרים לתחילת האיסוף שלאורך הקיר. עוברים דרך (0, -50) כדי לא להיתקע ברגליים של ה-HIVE.
+        TrajectoryActionBuilder backToCollect = toOtherside180shoot.endTrajectory().fresh()
+                .setTangent(Math.toRadians(-46))
+                .splineToConstantHeading(new Vector2d(0, -50), Math.toRadians(-11))
+                .splineToSplineHeading(new Pose2d(61, -13, Math.toRadians(-90)), Math.toRadians(60));
 
-        TrajectoryActionBuilder toCloseFlowerintakeFromThere = flowershootFromFlower.endTrajectory().fresh()
-                .setTangent(Math.toRadians(-25))
-                .splineToSplineHeading(new Pose2d(24, -48, Math.toRadians(-90)), Math.toRadians(-20))
-                .waitSeconds(0.5)
-                .setTangent(Math.toRadians(265))
-                .afterTime(0, robot.flower.downAction())
-                .splineToConstantHeading(new Vector2d(24, -61), Math.toRadians(275));
-
-        TrajectoryActionBuilder fromcloseflowertoshootpose = toCloseFlowerintakeFromThere.endTrajectory().fresh()
-                .waitSeconds(0.5)
-                .setTangent(Math.toRadians(28))
-                .afterDisp(3, robot.stopCollectingAction())
-                .strafeToConstantHeading(new Vector2d(61, -13))
-                .stopAndAdd(prepareShot(new Pose2d(61, -13, Math.toRadians(-90))))
-                .stopAndAdd(new WaitUntilAction(() -> robot.vision.sees(forAlliance(Vision.Cell.RED_AUDIENCE)), 1))
-                .stopAndAdd(robot.flower.upAction())
-                .stopAndAdd(robot.stopper.openAction())
-                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
-                .stopAndAdd(robot.shooter.stopAction())
-                .stopAndAdd(robot.stopper.closeAction());
-
-        TrajectoryActionBuilder fromshoottopushandcollect = fromcloseflowertoshootpose.endTrajectory().fresh()
+        TrajectoryActionBuilder fromshoottopushandcollect = backToCollect.endTrajectory().fresh()
                 .afterTime(2.2, robot.collectAction())
                 .setTangent(Math.toRadians(-140))
                 .splineToSplineHeading(new Pose2d(-25, -62, Math.toRadians(-180)), Math.toRadians(-180))
@@ -518,9 +489,7 @@ public abstract class MainAuto extends LinearOpMode {
                 startPose2.build(),
                 toGarden.build(),
                 toOtherside180shoot.build(),
-                flowershootFromFlower.build(),
-                toCloseFlowerintakeFromThere.build(),
-                fromcloseflowertoshootpose.build(),
+                backToCollect.build(),
                 fromshoottopushandcollect.build(),
                 frompushandcollecttoshoot.build(),
                 backhome.build()));
