@@ -7,6 +7,7 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
+import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
@@ -57,7 +58,8 @@ public abstract class MainAuto extends LinearOpMode {
         TWO_TIP_AND_PARK,
         ONE_TIP_AND_PARK,
         WAIT_FOR_PARTNER,
-        FORWARD
+        FORWARD,
+        PLANNED
     }
 
     // ===================== נקודות התחלה =====================
@@ -65,6 +67,9 @@ public abstract class MainAuto extends LinearOpMode {
     private static final Pose2d START_GARDEN_SIDE = new Pose2d(62, -13, Math.toRadians(0));
     /** התחלה בצד השני – למסלולי WAIT_FOR_PARTNER / FORWARD. */
     private static final Pose2d START_FAR_SIDE = new Pose2d(-68, -16, Math.toRadians(180));
+
+    /** התחלה של המסלול PLANNED. */
+    private static final Pose2d START_PLANNED_AUTO = new Pose2d(62, -13, Math.toRadians(0));
 
     // ===================== נסיעה איטית =====================
     // מהירות מקסימלית 30 אינץ'/שנייה, תאוצה 15 – לקטעים שצריך בהם דיוק (GARDEN, FLOWER, חנייה)
@@ -136,6 +141,9 @@ public abstract class MainAuto extends LinearOpMode {
         if (r == Routine.WAIT_FOR_PARTNER || r == Routine.FORWARD) {
             return START_FAR_SIDE;
         }
+        if (r == Routine.PLANNED) {
+            return START_PLANNED_AUTO;
+        }
         return START_GARDEN_SIDE;
     }
 
@@ -147,6 +155,8 @@ public abstract class MainAuto extends LinearOpMode {
                 return waitForPartner();
             case FORWARD:
                 return forward();
+            case PLANNED:
+                return plannedAuto();
             case TWO_TIP_AND_PARK:
             default:
                 return twoTipAndPark();
@@ -413,6 +423,127 @@ public abstract class MainAuto extends LinearOpMode {
         return robot.drive.actionBuilder(START_FAR_SIDE)
                 .lineToX(FORWARD_TARGET_X)
                 .build();
+    }
+
+    // =====================================================================
+    // PLANNED – מסלול שהצוות תכנן (2026-12-31). הצריח עוקב אחרי ה-CELL לאורך כל הדרך.
+    // ירי → GARDEN → ירי מהצד השני → FLOWER רחוק וירי → FLOWER קרוב → ירי → איסוף לאורך הקיר → ירי → חנייה
+    // TODO: בסימולציה המסלול לוקח בערך 39 שניות, והאוטונומי נמשך 30. צריך לקצר.
+    // =====================================================================
+    private Action plannedAuto() {
+        TrajectoryActionBuilder startPose2 = robot.drive.actionBuilder(START_PLANNED_AUTO)
+                .stopAndAdd(robot.flower.upAction())
+                .afterTime(0, robot.collectAction())
+                .afterTime(0, robot.shooter.waitUntilReadyAction())
+                .afterTime(0, prepareShot(new Pose2d(62, -13, Math.toRadians(0))))
+                .stopAndAdd(robot.shooter.spinUpAction(1680))
+                .afterTime(0, robot.stopper.openAction())
+                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
+                .stopAndAdd(robot.shooter.stopAction())
+                .stopAndAdd(robot.stopper.closeAction());
+
+        TrajectoryActionBuilder toGarden = startPose2.endTrajectory().fresh()
+                .setTangent(Math.toRadians(-140))
+                .splineToConstantHeading(new Vector2d(62, -65), Math.toRadians(0))
+                .afterTime(0, robot.stopCollectingAction());
+
+        TrajectoryActionBuilder toOtherside180shoot = toGarden.endTrajectory().fresh()
+                .setTangent(Math.toRadians(176))
+                .stopAndAdd(prepareShot(new Pose2d(-49, -24, Math.toRadians(180))))
+                .splineToConstantHeading(new Vector2d(0, -50), Math.toRadians(169))
+                .splineToSplineHeading(new Pose2d(-49, -24, Math.toRadians(180)), Math.toRadians(134))
+                .afterTime(0, robot.shooter.spinUpAction(1680))
+                .afterTime(0, robot.stopper.openAction())
+                .stopAndAdd(robot.transfer.feedAction())
+                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
+                .stopAndAdd(robot.shooter.stopAction())
+                .stopAndAdd(robot.stopper.closeAction());
+
+        TrajectoryActionBuilder flowershootFromFlower = toOtherside180shoot.endTrajectory().fresh()
+                .setTangent(Math.toRadians(179))
+                .stopAndAdd(robot.collectAction())
+                .afterTime(0, robot.flower.downAction())
+                .splineToLinearHeading(new Pose2d(-59, -24, Math.toRadians(180)), Math.toRadians(0))
+                .splineToLinearHeading(new Pose2d(-59, -28, Math.toRadians(180)), Math.toRadians(0))
+                .afterTime(0, prepareShot(new Pose2d(-59, -28, Math.toRadians(180))))
+                .afterTime(0, robot.shooter.spinUpAction(1680))
+                .afterTime(0, robot.stopper.openAction())
+                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
+                .stopAndAdd(robot.shooter.stopAction())
+                .stopAndAdd(robot.stopper.closeAction());
+
+        TrajectoryActionBuilder toCloseFlowerintakeFromThere = flowershootFromFlower.endTrajectory().fresh()
+                .setTangent(Math.toRadians(-25))
+                .splineToSplineHeading(new Pose2d(24, -48, Math.toRadians(-90)), Math.toRadians(-20))
+                .waitSeconds(0.5)
+                .setTangent(Math.toRadians(265))
+                .afterTime(0, robot.flower.downAction())
+                .splineToConstantHeading(new Vector2d(24, -61), Math.toRadians(275));
+
+        TrajectoryActionBuilder fromcloseflowertoshootpose = toCloseFlowerintakeFromThere.endTrajectory().fresh()
+                .waitSeconds(0.5)
+                .setTangent(Math.toRadians(28))
+                .afterDisp(3, robot.stopCollectingAction())
+                .strafeToConstantHeading(new Vector2d(61, -13))
+                .stopAndAdd(prepareShot(new Pose2d(61, -13, Math.toRadians(-90))))
+                .stopAndAdd(new WaitUntilAction(() -> robot.vision.sees(forAlliance(Vision.Cell.RED_AUDIENCE)), 1))
+                .stopAndAdd(robot.flower.upAction())
+                .stopAndAdd(robot.stopper.openAction())
+                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
+                .stopAndAdd(robot.shooter.stopAction())
+                .stopAndAdd(robot.stopper.closeAction());
+
+        TrajectoryActionBuilder fromshoottopushandcollect = fromcloseflowertoshootpose.endTrajectory().fresh()
+                .afterTime(2.2, robot.collectAction())
+                .setTangent(Math.toRadians(-140))
+                .splineToSplineHeading(new Pose2d(-25, -62, Math.toRadians(-180)), Math.toRadians(-180))
+                .stopAndAdd(robot.stopCollectingAction());
+
+        TrajectoryActionBuilder frompushandcollecttoshoot = fromshoottopushandcollect.endTrajectory().fresh()
+                .setTangent(Math.toRadians(22))
+                .afterTime(2, prepareShot(new Pose2d(62, -19, Math.toRadians(-180))))
+                .splineToConstantHeading(new Vector2d(62, -19), Math.toRadians(35))
+                .stopAndAdd(robot.stopper.openAction())
+                .stopAndAdd(robot.shooter.spinUpAction(1680))
+                .stopAndAdd(plannedAutoAimed(shoot(1.5)))
+                .stopAndAdd(robot.stopper.closeAction())
+                .stopAndAdd(robot.shooter.stopAction())
+                .stopAndAdd(robot.stopCollectingAction());
+
+        TrajectoryActionBuilder backhome = frompushandcollecttoshoot.endTrajectory().fresh()
+                .setTangent(Math.toRadians(-143))
+                .splineToConstantHeading(new Vector2d(-47, -63), Math.toRadians(-146));
+
+        return plannedAutoTracking(new SequentialAction(
+                startPose2.build(),
+                toGarden.build(),
+                toOtherside180shoot.build(),
+                flowershootFromFlower.build(),
+                toCloseFlowerintakeFromThere.build(),
+                fromcloseflowertoshootpose.build(),
+                fromshoottopushandcollect.build(),
+                frompushandcollecttoshoot.build(),
+                backhome.build()));
+    }
+
+    /** מסובב את הצריח אל ה-CELL הקרוב בכל סיבוב של הלולאה, לאורך כל המסלול. */
+    private Action plannedAutoTracking(Action action) {
+        HiveAim hiveAim = new HiveAim();
+        return packet -> {
+            robot.drive.update(); // המיקום ומהירות הסיבוב, גם כשהרובוט עומד
+            hiveAim.aim(robot.turret, alliance, robot.drive.getPose(), robot.drive.getHeadingVelocity());
+            robot.turret.update();
+            return action.run(packet);
+        };
+    }
+
+    /** מחכה עד 2 שניות שהצריח יהיה מכוון, ואז יורה. אם הוא רחוק מהכיוון או בתקלה, מדלג על הירי. */
+    private Action plannedAutoAimed(Action shot) {
+        return new SequentialAction(
+                new WaitUntilAction(() -> robot.turret.isOnTarget(), 2),
+                new IfAction(() -> robot.turret.isReachable() && !robot.turret.hasFault()
+                        && Math.abs(robot.turret.getTargetDegrees() - robot.turret.getDegrees()) <= 5,
+                        shot, new SequentialAction()));
     }
 
     // =====================================================================

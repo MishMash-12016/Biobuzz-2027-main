@@ -41,4 +41,11 @@ public class BlueAutos {
             super(Alliance.BLUE, Routine.FORWARD);
         }
     }
+
+    @Autonomous(name = "Blue - Planned", group = "Blue", preselectTeleOp = "Main TeleOp")
+    public static class Planned extends MainAuto {
+        public Planned() {
+            super(Alliance.BLUE, Routine.PLANNED);
+        }
+    }
 }
