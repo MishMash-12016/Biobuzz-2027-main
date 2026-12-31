@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.subsystems.hood.Hood;
 import org.firstinspires.ftc.teamcode.subsystems.hood.HoodConstants;
 
 /**
- * תוכנית מדידה להוד (לא למשחק): מוצאת את מיקומי הסרבו ב-43 וב-73 מעלות.
+ * תוכנית מדידה להוד (לא למשחק): מוצאת את מיקומי הסרבו בזווית הנמוכה (47.9) ובגבוהה (72.4).
  * לא משתמשת ב-Robot, ולכן צריך רק את הסרבו Hood ב-config.
  *
  * זהירות: בלחיצה הראשונה על A הסרבו קופץ למיקום שבמסך במהירות מלאה, כי הוא לא יודע מאיפה הוא מתחיל.
@@ -18,9 +18,9 @@ import org.firstinspires.ftc.teamcode.subsystems.hood.HoodConstants;
  *   B (עיגול)           – שחרור הסרבו (עצירה)
  *   חץ ימינה / שמאלה    – צעד גדול (0.01)
  *   חץ למעלה / למטה     – צעד עדין (0.002)
- *   X (ריבוע)           – שמירת המיקום הנוכחי כ-43 מעלות
- *   Y (משולש)           – שמירת המיקום הנוכחי כ-73 מעלות
- *   RB (R1)             – מעבר לאמצע בין השניים. שם מד הזווית צריך להראות 58 מעלות
+ *   X (ריבוע)           – שמירת המיקום הנוכחי כזווית הנמוכה (47.9 מעלות)
+ *   Y (משולש)           – שמירת המיקום הנוכחי כזווית הגבוהה (72.4 מעלות)
+ *   RB (R1)             – מעבר לאמצע בין השניים. שם מד הזווית צריך להראות בערך 60.2 מעלות
  */
 @TeleOp(name = "Hood Test", group = "Tuning")
 public class HoodTest extends LinearOpMode {
@@ -41,8 +41,8 @@ public class HoodTest extends LinearOpMode {
 
         boolean running = false;
         double position = START_POSITION;
-        double lowPosition = Double.NaN;  // המיקום ב-43 מעלות
-        double highPosition = Double.NaN; // המיקום ב-73 מעלות
+        double lowPosition = Double.NaN;  // המיקום בזווית הנמוכה
+        double highPosition = Double.NaN; // המיקום בזווית הגבוהה
 
         while (opModeIsActive()) {
             if (gamepad1.dpadRightWasPressed()) position += BIG_STEP;
@@ -75,9 +75,10 @@ public class HoodTest extends LinearOpMode {
 
             telemetry.addData("מצב", running ? "הסרבו פועל (B = שחרור)" : "הסרבו כבוי (A = הפעלה, יקפוץ למיקום!)");
             telemetry.addData("מיקום", "%.3f", position);
-            telemetry.addData("ב-" + (int) HoodConstants.MIN_DEGREES + " מעלות (X)", format(lowPosition));
-            telemetry.addData("ב-" + (int) HoodConstants.MAX_DEGREES + " מעלות (Y)", format(highPosition));
-            telemetry.addLine("RB = אמצע. מד הזווית צריך להראות 58");
+            telemetry.addData("ב-" + HoodConstants.MIN_DEGREES + " מעלות (X)", format(lowPosition));
+            telemetry.addData("ב-" + HoodConstants.MAX_DEGREES + " מעלות (Y)", format(highPosition));
+            telemetry.addData("RB = אמצע. מד הזווית צריך להראות", "%.1f",
+                    (HoodConstants.MIN_DEGREES + HoodConstants.MAX_DEGREES) / 2);
             telemetry.update();
         }
         hood.release();
