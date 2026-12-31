@@ -446,7 +446,7 @@ subsystems/lift/          ← שם התיקייה באותיות קטנות, ב�
 | Road Runner – feedforward | `kS = 1.68`, `kV = 0.0002`, `kA = 0.000038` | `MecanumDrive.java` |
 | Road Runner – בקר מסלול | `axialGain = 10`, `lateralGain = 8`, `headingGain = 14` | `MecanumDrive.java` |
 | כיווני הנעה | `fl` REVERSE, `bl` REVERSE, `fr` FORWARD, `br` FORWARD (שונה ב-2026-12-29, אחרי מעבר למנועים בלי גירים של 90°) | `MecanumDrive.java` |
-| Pinpoint | encoder מקביל REVERSED (שונה ב-2026-12-29), ניצב REVERSED | `PinpointLocalizer.java` |
+| Pinpoint | encoder מקביל REVERSED (שונה ב-2026-12-29), ניצב FORWARD (שונה ב-2026-12-31) | `PinpointLocalizer.java` |
 | Limelight | pipeline 0, הטיה 30°, גובה עדשה 0.31 מ', המצלמה פונה **לאחור** (yaw 180°) | `VisionConstants.java` |
 | שוטר | יעד 1680 ticks/s, P=0.065, F=0.000757, מתח אידיאלי 11.5V | `ShooterConstants.java` |
 | מעצור | סגור 0.55, פתוח 0.4 | `BallStopperConstants.java` |
