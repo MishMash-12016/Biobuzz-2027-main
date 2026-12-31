@@ -16,18 +16,18 @@ public class VisionConstants {
     /** מספר ה-pipeline ב-Limelight שמוגדר לזיהוי AprilTags (36h11). */
     public static int LIMELIGHT_APRILTAG_PIPELINE = 0; // מהקוד של הקבוצה
 
-    // כיול ההתקנה של המצלמה – מהקוד של הקבוצה (LimelightTuning)
+    // התקנת המצלמה על הצריח, מהמודל התלת-ממדי (2026-12-31). עוד לא בשימוש: ישמש לתיקון מהמצלמה (שלב 4).
     /** זווית ההטיה של המצלמה כלפי מעלה, במעלות. */
-    public static double CAMERA_PITCH_DEGREES = 30.0;
+    public static double CAMERA_PITCH_DEGREES = 35.0;
     /** גובה העדשה מהרצפה, במטרים. */
-    public static double CAMERA_LENS_HEIGHT_METERS = 0.31;
+    public static double CAMERA_LENS_HEIGHT_METERS = 0.437;
     /** גובה ה-AprilTags של ה-CELL מהרצפה, במטרים. */
     public static double HIVE_TAG_HEIGHT_METERS = 1.2722;
-    /** מיקום המצלמה ביחס למרכז הרובוט, במטרים (שלילי = אחורה / שמאלה). */
-    public static final double CAMERA_FORWARD_METERS = -0.15;
-    public static final double CAMERA_RIGHT_METERS = -0.05;
-    /** לאן המצלמה מסתכלת, במעלות. 180 = המצלמה פונה לאחור! */
-    public static final double CAMERA_YAW_DEGREES = 180.0;
+    /** מיקום העדשה ביחס לציר הצריח, במטרים. קדימה = כיוון הירי, ולכן שלילי = מאחורי הציר. */
+    public static final double CAMERA_FORWARD_METERS = -0.101;
+    public static final double CAMERA_RIGHT_METERS = 0.0;
+    /** לאן המצלמה מסתכלת ביחס לכיוון הירי, במעלות. 0 = לאותו כיוון. */
+    public static final double CAMERA_YAW_DEGREES = 0.0;
     public static final double CAMERA_ROLL_DEGREES = 0.0;
 
     /** תמונה ישנה יותר מזה (באלפיות שנייה) לא משמשת לכיוון. */
