@@ -551,24 +551,24 @@ public abstract class MainAuto extends LinearOpMode {
     // =====================================================================
 
     /**
-     * מכין את השוטר לירי הבא: מסובב אותו כבר עכשיו למהירות שמתאימה לנקודה שממנה נירה.
+     * מכין את השוטר ואת ההוד לירי הבא, כבר עכשיו, לפי המרחק שמתאים לנקודה שממנה נירה.
      * קוראים לזה לפני הנסיעה לנקודה, כדי שהשוטר יגיע למהירות בדרך ולא נבזבז זמן.
      *
      * @param shotPose הנקודה שממנה נירה (לא המיקום הנוכחי)
      */
     private Action prepareShot(Pose2d shotPose) {
-        return new InstantAction(() -> robot.shooter.spinUpForDistance(HiveAim.distanceToNearestCell(shotPose)));
+        return new InstantAction(() -> robot.prepareShot(HiveAim.distanceToNearestCell(shotPose)));
     }
 
     /**
      * ירי מהמקום שבו הרובוט נמצא:
-     *   1. מתאימים את המהירות למרחק האמיתי (הרובוט לא תמיד עוצר בדיוק בנקודה שתכננו).
+     *   1. מתאימים את המהירות ואת ההוד למרחק האמיתי (הרובוט לא תמיד עוצר בדיוק בנקודה שתכננו).
      *   2. shootAction מחכה שהשוטר יגיע למהירות, ורק אז פותח את המעצור ויורה.
      *      אם הוא לא מגיע תוך SHOOTER_SPINUP_TIMEOUT_SEC שניות – יורים בכל זאת, כדי לא להיתקע.
      */
     private Action shoot(double feedTimeSec) {
         return new SequentialAction(
-                new InstantAction(() -> robot.shooter.spinUpForDistance(
+                new InstantAction(() -> robot.prepareShot(
                         HiveAim.distanceToNearestCell(robot.drive.getPose()))),
                 robot.shootAction(feedTimeSec)
         );

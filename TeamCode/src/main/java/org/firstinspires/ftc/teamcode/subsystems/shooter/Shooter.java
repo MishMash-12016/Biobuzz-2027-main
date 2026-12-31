@@ -12,8 +12,6 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.util.InterpolationTable;
-
 /**
  * השוטר – flywheel עם מנוע DC אחד ובקרת מהירות (velocity).
  *
@@ -29,7 +27,7 @@ import org.firstinspires.ftc.teamcode.util.InterpolationTable;
  * חשוב: update() חייב לרוץ בכל סיבוב של הלולאה, אחרת הכוח לא מתעדכן.
  *   ב-TeleOp: robot.update() קורא לו.  באוטונומי: robot.withUpdates(...) קורא לו.
  *
- * בעתיד: hood מתכוונן (זווית ירי) – יתווסף כאן כסרבו נוסף.
+ * זווית הירי נקבעת בנפרד, ב-Hood. מה שמשלב את שניהם הוא Robot.prepareShot.
  */
 public class Shooter {
 
@@ -37,7 +35,7 @@ public class Shooter {
     private final VoltageSensor voltageSensor;
 
     private double targetVelocity = 0; // ticks לשנייה
-    private final InterpolationTable shotTable = new InterpolationTable(ShooterConstants.SHOT_TABLE);
+    private final ShotTable shotTable; // המהירות לכל מרחק
     private boolean reversing = false;  // מצב מיוחד: מסובבים אחורה כדי לשחרר כדור תקוע
 
     // משתנים של בקר ה-PIDF
@@ -45,7 +43,8 @@ public class Shooter {
     private double integral = 0;      // סכום השגיאות לאורך זמן (I)
     private double lastError = 0;     // השגיאה בסיבוב הקודם (בשביל D)
 
-    public Shooter(HardwareMap hardwareMap) {
+    public Shooter(HardwareMap hardwareMap, ShotTable shotTable) {
+        this.shotTable = shotTable;
         motor = hardwareMap.get(DcMotorEx.class, ShooterConstants.SHOOTER_MOTOR);
 
         motor.setDirection(ShooterConstants.SHOOTER_DIRECTION);
@@ -91,19 +90,19 @@ public class Shooter {
     }
 
     /**
-     * מתאים את המהירות למרחק מה-HIVE, לפי SHOT_TABLE. אם השוטר עומד – לא מפעיל אותו.
+     * מתאים את המהירות למרחק מה-HIVE, לפי ShotTable. אם השוטר עומד – לא מפעיל אותו.
      *
      * @param distanceInches המרחק, או NaN אם הוא לא ידוע (ואז המהירות לא משתנה)
      */
     public void adjustForDistance(double distanceInches) {
         if (!Double.isNaN(distanceInches)) {
-            adjustVelocity(shotTable.get(distanceInches));
+            adjustVelocity(shotTable.getVelocity(distanceInches));
         }
     }
 
-    /** מפעיל את השוטר במהירות שמתאימה למרחק מה-HIVE, לפי SHOT_TABLE. */
+    /** מפעיל את השוטר במהירות שמתאימה למרחק מה-HIVE, לפי ShotTable. */
     public void spinUpForDistance(double distanceInches) {
-        spinUp(shotTable.get(distanceInches));
+        spinUp(shotTable.getVelocity(distanceInches));
     }
 
     /**

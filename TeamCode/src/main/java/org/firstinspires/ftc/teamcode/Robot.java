@@ -14,8 +14,10 @@ import org.firstinspires.ftc.teamcode.subsystems.ballstopper.BallStopper;
 import org.firstinspires.ftc.teamcode.subsystems.ballstopper.BallStopperConstants;
 import org.firstinspires.ftc.teamcode.subsystems.drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.flowercollector.FlowerCollector;
+import org.firstinspires.ftc.teamcode.subsystems.hood.Hood;
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.ShotTable;
 import org.firstinspires.ftc.teamcode.subsystems.transfer.Transfer;
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret;
 import org.firstinspires.ftc.teamcode.subsystems.vision.Vision;
@@ -35,7 +37,9 @@ public class Robot {
     public final Drivetrain drive;
     public final Intake intake;
     public final Transfer transfer;
+    public final ShotTable shotTable; // מהירות והוד לכל מרחק, מהקובץ השמור
     public final Shooter shooter;
+    public final Hood hood;
     public final Turret turret;
     public final FlowerCollector flower;
     public final BallStopper stopper;
@@ -50,7 +54,9 @@ public class Robot {
         drive = new Drivetrain(hardwareMap, startPose);
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
-        shooter = new Shooter(hardwareMap);
+        shotTable = new ShotTable();
+        shooter = new Shooter(hardwareMap, shotTable);
+        hood = new Hood(hardwareMap);
         turret = new Turret(hardwareMap);
         turret.zeroIfNeeded(); // לא מזיז. בהפעלה הראשונה הצריח חייב לפנות אחורה (הפוך מהאיסוף)
         flower = new FlowerCollector(hardwareMap);
@@ -103,6 +109,29 @@ public class Robot {
     // =====================================================================
     // רצפים (Actions) שמשלבים כמה מנגנונים
     // =====================================================================
+
+    // ---------- הכנה לירי ----------
+
+    /** מפעיל את השוטר ומזיז את ההוד, לפי המרחק מה-HIVE. */
+    public void prepareShot(double distanceInches) {
+        shooter.spinUpForDistance(distanceInches);
+        moveHood(distanceInches);
+    }
+
+    /** מתאים את המהירות ואת ההוד למרחק. אם השוטר עומד, לא עושה כלום. לקרוא בכל סיבוב של הלולאה. */
+    public void adjustShot(double distanceInches) {
+        if (shooter.getTargetVelocity() > 0) {
+            shooter.adjustForDistance(distanceInches);
+            moveHood(distanceInches);
+        }
+    }
+
+    private void moveHood(double distanceInches) {
+        double position = shotTable.getHoodPosition(distanceInches);
+        if (!Double.isNaN(position)) { // NaN = עוד אין מדידות, ואז ההוד לא זז
+            hood.setPosition(position);
+        }
+    }
 
     // ---------- איסוף ----------
 
