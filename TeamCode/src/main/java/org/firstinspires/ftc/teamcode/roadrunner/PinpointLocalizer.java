@@ -41,7 +41,7 @@ public final class PinpointLocalizer implements Localizer {
 
         // TODO: reverse encoder directions if needed
         initialParDirection = GoBildaPinpointDriver.EncoderDirection.REVERSED; // MishMash: נסיעה קדימה נמדדה הפוך (2026-12-29)
-        initialPerpDirection = GoBildaPinpointDriver.EncoderDirection.REVERSED; // MishMash: מהקוד של הקבוצה
+        initialPerpDirection = GoBildaPinpointDriver.EncoderDirection.FORWARD; // MishMash: נסיעה הצידה נמדדה הפוך (2026-12-31)
 
         driver.setEncoderDirections(initialParDirection, initialPerpDirection);
 
